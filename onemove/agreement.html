@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tak Agreement Puzzles</title><style>
+ :root{--bg:#1a1a1a;--card:#262626;--line:#3a3a3a;--txt:#e8e8e8;--mut:#9a9a9a;
+       --acc:#6ab0d4;--gold:#d4a76a;--good:#7fc47f;--bad:#d47f7f}
+ *{box-sizing:border-box}
+ body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt);margin:0;padding:24px}
+ h1{font-size:22px;margin:0 0 4px}.sub{color:var(--mut);margin-bottom:16px;font-size:14px}
+ .about{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:12px 16px;margin-bottom:18px;max-width:900px}
+ .about summary{cursor:pointer;font-weight:600;color:var(--acc);font-size:14px;outline:none}
+ .aboutbody{font-size:13px;line-height:1.55;color:#c9c9c9;margin-top:10px}
+ .aboutbody p{margin:0 0 10px}
+ .aboutbody ul{margin:0 0 10px;padding-left:20px}
+ .aboutbody li{margin-bottom:5px}
+ .aboutbody b{color:var(--txt)}
+ .toprow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+ .bigdice{background:var(--acc);color:#1a1a1a;border:none;border-radius:8px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
+ .search{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 13px;color:var(--txt);font-size:14px;min-width:220px}
+ .toggle{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
+ .toggle.on{background:var(--acc);color:#1a1a1a;font-weight:600}
+ .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 5px}
+ .filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ .chip{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+ .filt{background:var(--card);color:var(--txt);border:none;padding:6px 11px;font-size:13px;cursor:pointer}
+ .filt:hover,.filt.active{background:var(--acc);color:#1a1a1a}
+ .dice{background:#1f1f1f;border:none;border-left:1px solid var(--line);padding:6px 9px;cursor:pointer}
+ .clear{background:var(--acc);color:#1a1a1a;font-weight:600;border:none;border-radius:6px;padding:6px 12px;font-size:13px;cursor:pointer}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;margin-top:16px}
+ .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+ .card.agreed{border-color:var(--gold)}
+ .head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+ .pid{color:var(--mut);font-size:13px}
+ .badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#333;color:var(--acc);font-weight:600}
+ .badge.agreed{background:#3a2f1c;color:var(--gold)}
+ .bandbadge{font-size:11px;padding:2px 8px;border-radius:20px;background:#2b2b2b;color:var(--mut)}
+ .side{margin-left:auto;font-size:13px}
+ .evals{background:#1f1f1f;border-radius:6px;padding:9px 11px;margin-bottom:9px;font-size:13px}
+ .evrow{display:flex;justify-content:space-between;padding:1px 0}
+ .evrow .k{color:var(--mut)}
+ .pos{color:var(--good);font-weight:600}
+ .neg{color:var(--bad);font-weight:600}
+ .tps{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--mut);word-break:break-all;background:#1f1f1f;padding:7px;border-radius:6px;margin-bottom:8px}
+ .meta{font-size:12px;color:var(--mut);margin-bottom:6px}
+ .gamelink{color:var(--acc);text-decoration:none;border-bottom:1px dotted var(--acc)}
+ .played{font-size:12px;color:var(--mut);margin-bottom:10px}
+ .btn{display:inline-block;background:var(--acc);color:#1a1a1a;text-decoration:none;font-weight:600;font-size:13px;padding:8px 14px;border-radius:7px}
+ .sol{margin-top:10px}
+ .revealbtn{background:#1f1f1f;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer}
+ .solv{font-size:13px;color:var(--acc);margin-left:8px}
+ .solv.hidden{display:none}
+ .count{color:var(--mut);font-size:13px;margin-left:8px}
+</style></head><body>
+ <h1>Tak Only-Move Puzzles</h1>
+ <div class="sub">33 puzzles · 6×6 · komi 2</div>
+ <details class="about" open>
+   <summary>What are these?</summary>
+   <div class="aboutbody">
+     <p>Each puzzle is a position from a real PlayTak game where <b>one move is clearly
+     better than every alternative</b> — and the player <b>did not find it</b>. Your job
+     is to find the move they missed.</p>
+
+     <p><b>How they were found.</b> Two independent engines analyse every position:
+     <b>TakZero</b> (a neural network using Monte-Carlo search, judging by win
+     probability) and <b>Topaz</b> (a classical alpha-beta engine, judging by
+     positional evaluation in centipawns). Each engine ranks the legal moves on its
+     own and decides for itself whether one move stands clearly above the rest.</p>
+
+     <p><b>Engine agreement</b> tells you which engines flagged the position:</p>
+     <ul>
+       <li><b>Both engines</b> — two very different engines independently picked the
+           <i>same</i> move and each considered it decisively best. The strongest
+           evidence, and the rarest.</li>
+       <li><b>TakZero only</b> / <b>Topaz only</b> — one engine sees a clear best move
+           and the other doesn't. Still a real puzzle, judged by a single engine.</li>
+     </ul>
+
+     <p><b>If you miss it</b> bands sort puzzles by <i>what happens when you play the
+     second-best move</i>, not by how good the position looks right now. A position can
+     look fine while being one mistake from collapse — that failure branch is what makes
+     it a puzzle, so it's what we sort by. Every card shows both numbers: where you land
+     if you find the move, and where you land if you don't.</p>
+
+     <p><b>Filters applied.</b> Positions that are already decided are excluded (nothing
+     beyond ±300 cp, where the game is effectively over), as are forced wins — those are
+     tinue puzzles, a different thing. Openings (first 6 moves) are skipped. Topaz must
+     both engines are judged on one unified scale (Topaz's centipawns are converted to
+     win-probability terms using an empirically measured curve), and the required swing
+     grows continuously with how winning the position already is: 25 win-probability
+     points when level or behind, ramping to 40 at a certain win — because small margins
+     matter most when you can't afford a mistake. Positions where either engine could not produce a reliable evaluation (search too shallow, or an alternative that could not be valued) are discarded entirely rather than judged on bad data.</p>
+
+     <p>Click <b>Open in PTN Ninja</b> to solve a position, or the <b>game link</b> to
+     see how it actually played out. Solutions are hidden until you ask for them.</p>
+   </div>
+ </details>
+ <div class="toprow">
+   <button class="bigdice" id="bigRandom">🎲 Random puzzle</button>
+   <input class="search" id="search" placeholder="Search player…" autocomplete="off">
+   <button class="toggle" id="humansToggle">Humans only: off</button>
+ </div>
+ <div class="lbl">Engine agreement</div>
+ <div class="filters" id="catFilters"><span class="chip"><button class="filt" data-cat="takzero-only">TakZero only (32)</button><button class="dice" data-rcat="takzero-only">🎲</button></span><span class="chip"><button class="filt" data-cat="topaz-only">Topaz only (1)</button><button class="dice" data-rcat="topaz-only">🎲</button></span></div>
+ <div class="lbl">If you miss the move, you end up…</div>
+ <div class="filters" id="bandFilters"><span class="chip"><button class="filt" data-band="very-disadvantaged">Very behind (9)</button><button class="dice" data-rband="very-disadvantaged">🎲</button></span><span class="chip"><button class="filt" data-band="somewhat-disadvantaged">Somewhat behind (13)</button><button class="dice" data-rband="somewhat-disadvantaged">🎲</button></span><span class="chip"><button class="filt" data-band="even">Even (8)</button><button class="dice" data-rband="even">🎲</button></span><span class="chip"><button class="filt" data-band="somewhat-advantaged">Somewhat ahead (3)</button><button class="dice" data-rband="somewhat-advantaged">🎲</button></span></div>
+ <div class="filters" style="margin-top:12px">
+   <button class="clear" id="clearBtn">Show all</button><span class="count" id="count"></span>
+ </div>
+ <div class="grid" id="grid"></div>
+<script>
+ const DATA = [{"id": 1, "tps": "x,1,12,1,1,1/1,1,2,12,1,x/1,x2,12C,1,2/2,2,221C,2,2,1/x6/2,x5 2 16", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "Sc4", "played": "Sf5", "cp_best": -5, "cp_missed": -77, "cp_gap": 42, "tz_gap_pct": 30, "source": "playtak-all", "game_id": 853690, "pw": "Vogopolis", "pb": "FilipFarkas", "result": "R-0", "move_number": 16, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x%2C1%2C12%2C1%2C1%2C1%2F1%2C1%2C2%2C12%2C1%2Cx%2F1%2Cx2%2C12C%2C1%2C2%2F2%2C2%2C221C%2C2%2C2%2C1%2Fx6%2F2%2Cx5%202%2016%22%5D%0A&disableBoard=false&name=Puzzle+1", "players": "vogopolis filipfarkas"}, {"id": 2, "tps": "x,2,x2,2,12/x,2,2,21,2,1/x,21,2,x,12S,1/21,x,12C,x,1,1/2,x,2221C,1,1,1/2,1,1,1212,x,1 2 26", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "2e4-11", "played": "2c3<11", "cp_best": 27, "cp_missed": -2, "cp_gap": 28, "tz_gap_pct": 35, "source": "playtak-all", "game_id": 853445, "pw": "Guest1663", "pb": "Guest1677", "result": "R-0", "move_number": 26, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x%2C2%2Cx2%2C2%2C12%2Fx%2C2%2C2%2C21%2C2%2C1%2Fx%2C21%2C2%2Cx%2C12S%2C1%2F21%2Cx%2C12C%2Cx%2C1%2C1%2F2%2Cx%2C2221C%2C1%2C1%2C1%2F2%2C1%2C1%2C1212%2Cx%2C1%202%2026%22%5D%0A&disableBoard=false&name=Puzzle+2", "players": "guest1663 guest1677"}, {"id": 3, "tps": "x,2,x2,2,12/x,2,2,21,2,1/x,21,2,x,12S,1/212C,1,x2,1,1/2,1,2221C,1,1,1/2,1,1,1212,x,1 2 27", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "2e4-11", "played": "a4", "cp_best": -14, "cp_missed": -19, "cp_gap": 4, "tz_gap_pct": 25, "source": "playtak-all", "game_id": 853445, "pw": "Guest1663", "pb": "Guest1677", "result": "R-0", "move_number": 27, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x%2C2%2Cx2%2C2%2C12%2Fx%2C2%2C2%2C21%2C2%2C1%2Fx%2C21%2C2%2Cx%2C12S%2C1%2F212C%2C1%2Cx2%2C1%2C1%2F2%2C1%2C2221C%2C1%2C1%2C1%2F2%2C1%2C1%2C1212%2Cx%2C1%202%2027%22%5D%0A&disableBoard=false&name=Puzzle+3", "players": "guest1663 guest1677"}, {"id": 4, "tps": "x,1112212S,1,x2,1/x,1,21S,112S,1,1/2,2C,1,11112,1112S,12S/1,2,1,x,2,1112/2,21C,2,1S,x,1/2,2,2,1,x2 1 41", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "f2+", "played": "d2+", "cp_best": -34, "cp_missed": -34, "cp_gap": 0, "tz_gap_pct": 26, "source": "playtak-all", "game_id": 853250, "pw": "Vogopolis", "pb": "SlateBot", "result": "0-R", "move_number": 41, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x%2C1112212S%2C1%2Cx2%2C1%2Fx%2C1%2C21S%2C112S%2C1%2C1%2F2%2C2C%2C1%2C11112%2C1112S%2C12S%2F1%2C2%2C1%2Cx%2C2%2C1112%2F2%2C21C%2C2%2C1S%2Cx%2C1%2F2%2C2%2C2%2C1%2Cx2%201%2041%22%5D%0A&disableBoard=false&name=Puzzle+4", "players": "vogopolis slatebot"}, {"id": 5, "tps": "1,2,2,2,1,x/1,2121C,2,11,1,x/12221S,1,1S,21122C,2,2212S/112S,1,x2,1,2/2,2,2111112S,2,1,2/x,1,x,1,x,2221S 1 46", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "e1", "played": "b3-", "cp_best": -102, "cp_missed": -104, "cp_gap": 1, "tz_gap_pct": 27, "source": "playtak-all", "game_id": 853037, "pw": "SlateBot", "pb": "archvenison", "result": "R-0", "move_number": 46, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C2%2C2%2C2%2C1%2Cx%2F1%2C2121C%2C2%2C11%2C1%2Cx%2F12221S%2C1%2C1S%2C21122C%2C2%2C2212S%2F112S%2C1%2Cx2%2C1%2C2%2F2%2C2%2C2111112S%2C2%2C1%2C2%2Fx%2C1%2Cx%2C1%2Cx%2C2221S%201%2046%22%5D%0A&disableBoard=false&name=Puzzle+5", "players": "slatebot archvenison"}, {"id": 6, "tps": "2,221,2,2,2,2/2,1S,2,12C,1,2/x3,1C,1,x/x2,1,1,x2/x2,1,x3/1,1,x4 2 13", "side": "Black", "cat": "topaz-only", "cat_label": "Topaz only", "band": "even", "band_label": "Even", "best": "a6>", "played": "Sb2", "cp_best": 86, "cp_missed": -16, "cp_gap": 67, "tz_gap_pct": 11, "source": "playtak-all", "game_id": 852185, "pw": "BerryBot", "pb": "Tones", "result": "R-0", "move_number": 13, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C221%2C2%2C2%2C2%2C2%2F2%2C1S%2C2%2C12C%2C1%2C2%2Fx3%2C1C%2C1%2Cx%2Fx2%2C1%2C1%2Cx2%2Fx2%2C1%2Cx3%2F1%2C1%2Cx4%202%2013%22%5D%0A&disableBoard=false&name=Puzzle+6", "players": "berrybot tones"}, {"id": 7, "tps": "1,1,1,1,1S,2/x,1,2,x,2,121C/x,1,x,111,2,212S/x,1,12,11212C,2,2/2,1S,2,1,2,21/2212,2,1S,1,2,2 1 35", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "2f5<", "played": "3f5<12", "cp_best": -163, "cp_missed": -179, "cp_gap": 3, "tz_gap_pct": 26, "source": "playtak-all", "game_id": 851657, "pw": "Crayonatee", "pb": "Abyss", "result": "0-R", "move_number": 35, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C1%2C1%2C1%2C1S%2C2%2Fx%2C1%2C2%2Cx%2C2%2C121C%2Fx%2C1%2Cx%2C111%2C2%2C212S%2Fx%2C1%2C12%2C11212C%2C2%2C2%2F2%2C1S%2C2%2C1%2C2%2C21%2F2212%2C2%2C1S%2C1%2C2%2C2%201%2035%22%5D%0A&disableBoard=false&name=Puzzle+7", "players": "crayonatee abyss"}, {"id": 8, "tps": "2,2,1S,12,2,x/21S,2,2,x,1,x/x,21,x,1,x2/2,2,1,x,1,x/2,2,2121C,1,x2/1121S,x,12,12,2,11112C 1 30", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "4a1>112", "played": "b1", "cp_best": -9, "cp_missed": -30, "cp_gap": 13, "tz_gap_pct": 33, "source": "playtak-all", "game_id": 851430, "pw": "scallions", "pb": "SlateBot", "result": "R-0", "move_number": 30, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2C1S%2C12%2C2%2Cx%2F21S%2C2%2C2%2Cx%2C1%2Cx%2Fx%2C21%2Cx%2C1%2Cx2%2F2%2C2%2C1%2Cx%2C1%2Cx%2F2%2C2%2C2121C%2C1%2Cx2%2F1121S%2Cx%2C12%2C12%2C2%2C11112C%201%2030%22%5D%0A&disableBoard=false&name=Puzzle+8", "players": "scallions slatebot"}, {"id": 9, "tps": "2,2,x,1,11,221S/21S,x,2,112,1,x/x,2121S,x,12S,2,2/2,2,1,1,1,2/2,2,2121C,1,x,2/1121S,1,12,12,2,11112C 1 40", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "f5", "played": "c4", "cp_best": 49, "cp_missed": -3, "cp_gap": 36, "tz_gap_pct": 26, "source": "playtak-all", "game_id": 851430, "pw": "scallions", "pb": "SlateBot", "result": "R-0", "move_number": 40, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2Cx%2C1%2C11%2C221S%2F21S%2Cx%2C2%2C112%2C1%2Cx%2Fx%2C2121S%2Cx%2C12S%2C2%2C2%2F2%2C2%2C1%2C1%2C1%2C2%2F2%2C2%2C2121C%2C1%2Cx%2C2%2F1121S%2C1%2C12%2C12%2C2%2C11112C%201%2040%22%5D%0A&disableBoard=false&name=Puzzle+9", "players": "scallions slatebot"}, {"id": 10, "tps": "1,2,1,x2,1/x,12S,1,x3/x,12C,1,x,1,1/x,2,2,x,12121C,x/x2,2,x,222,12/2,x3,1,x 2 19", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "f5", "played": "2e2-", "cp_best": -95, "cp_missed": -111, "cp_gap": 8, "tz_gap_pct": 25, "source": "playtak-all", "game_id": 850196, "pw": "the1Rogue", "pb": "phase_spaced", "result": "R-0", "move_number": 19, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C2%2C1%2Cx2%2C1%2Fx%2C12S%2C1%2Cx3%2Fx%2C12C%2C1%2Cx%2C1%2C1%2Fx%2C2%2C2%2Cx%2C12121C%2Cx%2Fx2%2C2%2Cx%2C222%2C12%2F2%2Cx3%2C1%2Cx%202%2019%22%5D%0A&disableBoard=false&name=Puzzle+10", "players": "the1rogue phase_spaced"}, {"id": 11, "tps": "1,x5/121C,2,x4/1112C,1,2,2,2,2/x,1,121S,x3/x,12,x,1,x2/1,x,1,x2,2 1 17", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-advantaged", "band_label": "Somewhat ahead", "best": "b4>", "played": "2c3+", "cp_best": 81, "cp_missed": 49, "cp_gap": 20, "tz_gap_pct": 36, "source": "playtak-all", "game_id": 849416, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 17, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx5%2F121C%2C2%2Cx4%2F1112C%2C1%2C2%2C2%2C2%2C2%2Fx%2C1%2C121S%2Cx3%2Fx%2C12%2Cx%2C1%2Cx2%2F1%2Cx%2C1%2Cx2%2C2%201%2017%22%5D%0A&disableBoard=false&name=Puzzle+11", "players": "crayonatee syntaksbot"}, {"id": 12, "tps": "1,x5/12,x5/21C,1111,2212C,2,2,2/x,1,1,x3/x,12,x,1,x2/1,x,1,x2,2 1 19", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-advantaged", "band_label": "Somewhat ahead", "best": "3b4-111", "played": "4b4+13", "cp_best": 36, "cp_missed": 29, "cp_gap": 2, "tz_gap_pct": 34, "source": "playtak-all", "game_id": 849416, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 19, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx5%2F12%2Cx5%2F21C%2C1111%2C2212C%2C2%2C2%2C2%2Fx%2C1%2C1%2Cx3%2Fx%2C12%2Cx%2C1%2Cx2%2F1%2Cx%2C1%2Cx2%2C2%201%2019%22%5D%0A&disableBoard=false&name=Puzzle+12", "players": "crayonatee syntaksbot"}, {"id": 13, "tps": "x2,2,2,1,x/x2,2,1,1,x/x2,2,1,x2/x,21S,1,12221C,1,x/x,2,2,x,1,2/1,2,x,2,12,1 2 17", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "2e1+", "played": "d6-", "cp_best": -76, "cp_missed": -96, "cp_gap": 11, "tz_gap_pct": 29, "source": "playtak-all", "game_id": 849383, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 17, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x2%2C2%2C2%2C1%2Cx%2Fx2%2C2%2C1%2C1%2Cx%2Fx2%2C2%2C1%2Cx2%2Fx%2C21S%2C1%2C12221C%2C1%2Cx%2Fx%2C2%2C2%2Cx%2C1%2C2%2F1%2C2%2Cx%2C2%2C12%2C1%202%2017%22%5D%0A&disableBoard=false&name=Puzzle+13", "players": "crayonatee syntaksbot"}, {"id": 14, "tps": "1,2,1,x2,1/x,21,1212C,1,x,1/1,1,2,1,12S,1/2,2,2,x3/2,1,2S,21112122221C,1,x/21,2,12,2,x2 1 34", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-advantaged", "band_label": "Somewhat ahead", "best": "b4-", "played": "e5", "cp_best": 127, "cp_missed": 87, "cp_gap": 13, "tz_gap_pct": 47, "source": "playtak-all", "game_id": 849302, "pw": "Guest107", "pb": "SyntaksBot", "result": "0-R", "move_number": 34, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C2%2C1%2Cx2%2C1%2Fx%2C21%2C1212C%2C1%2Cx%2C1%2F1%2C1%2C2%2C1%2C12S%2C1%2F2%2C2%2C2%2Cx3%2F2%2C1%2C2S%2C21112122221C%2C1%2Cx%2F21%2C2%2C12%2C2%2Cx2%201%2034%22%5D%0A&disableBoard=false&name=Puzzle+14", "players": "guest107 syntaksbot"}, {"id": 15, "tps": "1,2,1,x2,1/x,21,x,1,112S,1/1,1,211212C,2221C,x,1/2,2,2,2,x2/x,12,2S,211121,1,x/21,2,12,2,x2 1 37", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "b4-", "played": "Sc5", "cp_best": 14, "cp_missed": -42, "cp_gap": 38, "tz_gap_pct": 38, "source": "playtak-all", "game_id": 849302, "pw": "Guest107", "pb": "SyntaksBot", "result": "0-R", "move_number": 37, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C2%2C1%2Cx2%2C1%2Fx%2C21%2Cx%2C1%2C112S%2C1%2F1%2C1%2C211212C%2C2221C%2Cx%2C1%2F2%2C2%2C2%2C2%2Cx2%2Fx%2C12%2C2S%2C211121%2C1%2Cx%2F21%2C2%2C12%2C2%2Cx2%201%2037%22%5D%0A&disableBoard=false&name=Puzzle+15", "players": "guest107 syntaksbot"}, {"id": 16, "tps": "2,2,x3,1/1S,2,x4/122C,1S,1C,1,x2/21,1,x,1,x2/2,2,1,2,1,x/2,x5 1 13", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "2a3-11", "played": "b4+", "cp_best": -42, "cp_missed": -75, "cp_gap": 21, "tz_gap_pct": 36, "source": "playtak-all", "game_id": 849095, "pw": "Its_Just_Boris", "pb": "SyntaksBot", "result": "0-R", "move_number": 13, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2Cx3%2C1%2F1S%2C2%2Cx4%2F122C%2C1S%2C1C%2C1%2Cx2%2F21%2C1%2Cx%2C1%2Cx2%2F2%2C2%2C1%2C2%2C1%2Cx%2F2%2Cx5%201%2013%22%5D%0A&disableBoard=false&name=Puzzle+16", "players": "its_just_boris syntaksbot"}, {"id": 17, "tps": "1,x,2,x3/x,1,1,x,2C,1/x2,1,x,21C,x/x2,1,1,2,2/2,2,x2,2,1/x2,2122121,x,2,2 2 17", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "Sd1", "played": "b1", "cp_best": 68, "cp_missed": -17, "cp_gap": 59, "tz_gap_pct": 35, "source": "playtak-all", "game_id": 849078, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 17, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx%2C2%2Cx3%2Fx%2C1%2C1%2Cx%2C2C%2C1%2Fx2%2C1%2Cx%2C21C%2Cx%2Fx2%2C1%2C1%2C2%2C2%2F2%2C2%2Cx2%2C2%2C1%2Fx2%2C2122121%2Cx%2C2%2C2%202%2017%22%5D%0A&disableBoard=false&name=Puzzle+17", "players": "crayonatee syntaksbot"}, {"id": 18, "tps": "1,21,2,1,x,1/x,12,1,2,12,1/x,2,x,1,1,2S/2,2,2C,221C,1,1/21,2,x,2121,2,2/2,2,x4 1 24", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "d6<", "played": "2b6-", "cp_best": -84, "cp_missed": -180, "cp_gap": 28, "tz_gap_pct": 32, "source": "playtak-all", "game_id": 849014, "pw": "Guest44", "pb": "BerryBot", "result": "0-R", "move_number": 24, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C21%2C2%2C1%2Cx%2C1%2Fx%2C12%2C1%2C2%2C12%2C1%2Fx%2C2%2Cx%2C1%2C1%2C2S%2F2%2C2%2C2C%2C221C%2C1%2C1%2F21%2C2%2Cx%2C2121%2C2%2C2%2F2%2C2%2Cx4%201%2024%22%5D%0A&disableBoard=false&name=Puzzle+18", "players": "guest44 berrybot"}, {"id": 19, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x3,2,x,122C/x2,1,x,111,x/x4,221221C,x/2,12,x,221221S,x,2 2 33", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "f2", "played": "c4", "cp_best": -40, "cp_missed": -50, "cp_gap": 4, "tz_gap_pct": 53, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 33, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx3%2C2%2Cx%2C122C%2Fx2%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12%2Cx%2C221221S%2Cx%2C2%202%2033%22%5D%0A&disableBoard=false&name=Puzzle+19", "players": "guest42 slatebot"}, {"id": 20, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x,1,2,2,x,122C/x2,1,x,111,x/x4,221221C,x/2,12,x,221221S,x,2 2 34", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "f2", "played": "c4<", "cp_best": -43, "cp_missed": -73, "cp_gap": 19, "tz_gap_pct": 46, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 34, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx%2C1%2C2%2C2%2Cx%2C122C%2Fx2%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12%2Cx%2C221221S%2Cx%2C2%202%2034%22%5D%0A&disableBoard=false&name=Puzzle+20", "players": "guest42 slatebot"}, {"id": 21, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x,12,1,2,x,122C/x2,1,x,111,x/x4,221221C,x/2,12,x,221221S,x,2 2 35", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "f2", "played": "d4<", "cp_best": -75, "cp_missed": -122, "cp_gap": 22, "tz_gap_pct": 38, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 35, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx%2C12%2C1%2C2%2Cx%2C122C%2Fx2%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12%2Cx%2C221221S%2Cx%2C2%202%2035%22%5D%0A&disableBoard=false&name=Puzzle+21", "players": "guest42 slatebot"}, {"id": 22, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x,121,12,2,x,122C/2,1,1,x,111,x/x4,221221C,x/2,12,x,221221S,x,2 2 38", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "f2", "played": "2c4<", "cp_best": -81, "cp_missed": -81, "cp_gap": 0, "tz_gap_pct": 34, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 38, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx%2C121%2C12%2C2%2Cx%2C122C%2F2%2C1%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12%2Cx%2C221221S%2Cx%2C2%202%2038%22%5D%0A&disableBoard=false&name=Puzzle+22", "players": "guest42 slatebot"}, {"id": 23, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x,12112,1,2,x,122C/2,1,1,x,111,x/x4,221221C,x/2,12,x,221221S,x,2 2 39", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "f2", "played": "3b4>", "cp_best": -90, "cp_missed": -116, "cp_gap": 12, "tz_gap_pct": 40, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 39, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx%2C12112%2C1%2C2%2Cx%2C122C%2F2%2C1%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12%2Cx%2C221221S%2Cx%2C2%202%2039%22%5D%0A&disableBoard=false&name=Puzzle+23", "players": "guest42 slatebot"}, {"id": 24, "tps": "1,x3,221S,2/x,1,1,121S,1,2/x,1211112,1,2,2,122C/2,1,1,x,111,x/x4,221221C,x/2,12221S,2221,x2,2 2 43", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "f2", "played": "Sc2", "cp_best": -117, "cp_missed": -143, "cp_gap": 5, "tz_gap_pct": 28, "source": "playtak-all", "game_id": 848977, "pw": "Guest42", "pb": "SlateBot", "result": "0-R", "move_number": 43, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2Cx3%2C221S%2C2%2Fx%2C1%2C1%2C121S%2C1%2C2%2Fx%2C1211112%2C1%2C2%2C2%2C122C%2F2%2C1%2C1%2Cx%2C111%2Cx%2Fx4%2C221221C%2Cx%2F2%2C12221S%2C2221%2Cx2%2C2%202%2043%22%5D%0A&disableBoard=false&name=Puzzle+24", "players": "guest42 slatebot"}, {"id": 25, "tps": "2,2,2,1,1,2/x2,21221C,x2,2/x2,1,2,12C,2/x2,1,x,2,1/x2,11112S,2,11,x/x2,1,221,x,1 1 26", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "3c5-111", "played": "d5", "cp_best": 9993, "cp_missed": 22, "cp_gap": null, "tz_gap_pct": 38, "source": "playtak-all", "game_id": 848954, "pw": "BerryBot", "pb": "Crayonatee", "result": "0-R", "move_number": 26, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2C2%2C1%2C1%2C2%2Fx2%2C21221C%2Cx2%2C2%2Fx2%2C1%2C2%2C12C%2C2%2Fx2%2C1%2Cx%2C2%2C1%2Fx2%2C11112S%2C2%2C11%2Cx%2Fx2%2C1%2C221%2Cx%2C1%201%2026%22%5D%0A&disableBoard=false&name=Puzzle+25", "players": "berrybot crayonatee"}, {"id": 26, "tps": "2,2,2,1,1,2/x2,21221C,1,x,2/x2,1,2,12C,2/x2,1,x,2,1/x2,11112S,x,1,x/x2,1,221221,x,1 2 28", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "Sd3", "played": "Sd2", "cp_best": 22, "cp_missed": -11, "cp_gap": 30, "tz_gap_pct": 45, "source": "playtak-all", "game_id": 848954, "pw": "BerryBot", "pb": "Crayonatee", "result": "0-R", "move_number": 28, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2C2%2C1%2C1%2C2%2Fx2%2C21221C%2C1%2Cx%2C2%2Fx2%2C1%2C2%2C12C%2C2%2Fx2%2C1%2Cx%2C2%2C1%2Fx2%2C11112S%2Cx%2C1%2Cx%2Fx2%2C1%2C221221%2Cx%2C1%202%2028%22%5D%0A&disableBoard=false&name=Puzzle+26", "players": "berrybot crayonatee"}, {"id": 27, "tps": "x,1,1,12,x,1/21,1,2S,12,1,1/x,1,2S,1S,x2/2,x,21C,x2,2/2,12121S,1S,x,2122C,x/1,x,2,1,2,2 2 25", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "even", "band_label": "Even", "best": "4e2+121", "played": "e3", "cp_best": -6, "cp_missed": -16, "cp_gap": 7, "tz_gap_pct": 29, "source": "playtak-all", "game_id": 848828, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 25, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x%2C1%2C1%2C12%2Cx%2C1%2F21%2C1%2C2S%2C12%2C1%2C1%2Fx%2C1%2C2S%2C1S%2Cx2%2F2%2Cx%2C21C%2Cx2%2C2%2F2%2C12121S%2C1S%2Cx%2C2122C%2Cx%2F1%2Cx%2C2%2C1%2C2%2C2%202%2025%22%5D%0A&disableBoard=false&name=Puzzle+27", "players": "crayonatee syntaksbot"}, {"id": 28, "tps": "x5,1/x4,1,x/x2,1,1,1,x/x2,2C,1C,2,x/x,2,1,2,2,x/x2,1,x,2,2 2 8", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "c3-", "played": "b2>", "cp_best": 2, "cp_missed": -30, "cp_gap": 21, "tz_gap_pct": 30, "source": "playtak-all", "game_id": 848825, "pw": "Crayonatee", "pb": "SyntaksBot", "result": "0-R", "move_number": 8, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x5%2C1%2Fx4%2C1%2Cx%2Fx2%2C1%2C1%2C1%2Cx%2Fx2%2C2C%2C1C%2C2%2Cx%2Fx%2C2%2C1%2C2%2C2%2Cx%2Fx2%2C1%2Cx%2C2%2C2%202%208%22%5D%0A&disableBoard=false&name=Puzzle+28", "players": "crayonatee syntaksbot"}, {"id": 29, "tps": "2,2,1,2S,121121S,112/x,12C,2,2,2S,x/221S,21,21C,x,1,x/2,2,1,1,1,1/x,2,2,1,1,1/x2,2,x2,1 2 27", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "2b5-", "played": "b5-", "cp_best": -26, "cp_missed": -39, "cp_gap": 4, "tz_gap_pct": 30, "source": "playtak-all", "game_id": 848472, "pw": "BerryBot", "pb": "Crayonatee", "result": "R-0", "move_number": 27, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%222%2C2%2C1%2C2S%2C121121S%2C112%2Fx%2C12C%2C2%2C2%2C2S%2Cx%2F221S%2C21%2C21C%2Cx%2C1%2Cx%2F2%2C2%2C1%2C1%2C1%2C1%2Fx%2C2%2C2%2C1%2C1%2C1%2Fx2%2C2%2Cx2%2C1%202%2027%22%5D%0A&disableBoard=false&name=Puzzle+29", "players": "berrybot crayonatee"}, {"id": 30, "tps": "x3,2,1,2/x,1,2,2,1,2/x,2212S,x,2,2,1/1,1,x,1,111112C,1/x,2,121C,2S,11,11121/x2,12,2S,2S,1 2 32", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "6e3>", "played": "e1>", "cp_best": -124, "cp_missed": -132, "cp_gap": 2, "tz_gap_pct": 26, "source": "playtak-all", "game_id": 848162, "pw": "SyntaksBot", "pb": "BerryBot", "result": "R-0", "move_number": 32, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x3%2C2%2C1%2C2%2Fx%2C1%2C2%2C2%2C1%2C2%2Fx%2C2212S%2Cx%2C2%2C2%2C1%2F1%2C1%2Cx%2C1%2C111112C%2C1%2Fx%2C2%2C121C%2C2S%2C11%2C11121%2Fx2%2C12%2C2S%2C2S%2C1%202%2032%22%5D%0A&disableBoard=false&name=Puzzle+30", "players": "syntaksbot berrybot"}, {"id": 31, "tps": "x2,1,x,1,2/x,2,2,x,2,1121C/121,1,1,x,121112C,2/1,2,2,2,2,x/2,x4,1/x5,1 1 22", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "very-disadvantaged", "band_label": "Very behind", "best": "4f5-13", "played": "a3>", "cp_best": -95, "cp_missed": -107, "cp_gap": 7, "tz_gap_pct": 35, "source": "playtak-all", "game_id": 848087, "pw": "Menegato", "pb": "the1Rogue", "result": "0-R", "move_number": 22, "bot": 0, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x2%2C1%2Cx%2C1%2C2%2Fx%2C2%2C2%2Cx%2C2%2C1121C%2F121%2C1%2C1%2Cx%2C121112C%2C2%2F1%2C2%2C2%2C2%2C2%2Cx%2F2%2Cx4%2C1%2Fx5%2C1%201%2022%22%5D%0A&disableBoard=false&name=Puzzle+31", "players": "menegato the1rogue"}, {"id": 32, "tps": "1,1,1,2S,1,1/x,1,x2,1,2/x,2S,111112C,x,1,2/2,21,x,121112S,x,2/2,1,1,x,2,2/x2,221C,2,2,2 1 27", "side": "White", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "a4", "played": "d2", "cp_best": -87, "cp_missed": -91, "cp_gap": 2, "tz_gap_pct": 25, "source": "playtak-all", "game_id": 847644, "pw": "SlateBot", "pb": "Guest402", "result": "0-R", "move_number": 27, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%221%2C1%2C1%2C2S%2C1%2C1%2Fx%2C1%2Cx2%2C1%2C2%2Fx%2C2S%2C111112C%2Cx%2C1%2C2%2F2%2C21%2Cx%2C121112S%2Cx%2C2%2F2%2C1%2C1%2Cx%2C2%2C2%2Fx2%2C221C%2C2%2C2%2C2%201%2027%22%5D%0A&disableBoard=false&name=Puzzle+32", "players": "slatebot guest402"}, {"id": 33, "tps": "x5,1/x2,2,x,2,1C/2,22221S,2,1,2,1/x,1,1,12,12C,12/1,x,1,1,x2/x,1,x4 2 18", "side": "Black", "cat": "takzero-only", "cat_label": "TakZero only", "band": "somewhat-disadvantaged", "band_label": "Somewhat behind", "best": "e2", "played": "b5", "cp_best": -33, "cp_missed": -36, "cp_gap": 1, "tz_gap_pct": 29, "source": "playtak-all", "game_id": 847068, "pw": "Guest266", "pb": "SlateBot", "result": "R-0", "move_number": 18, "bot": 1, "link": "https://ptn.ninja/%5BSize%20%226%22%5D%0A%5BKomi%20%222%22%5D%0A%5BTPS%20%22x5%2C1%2Fx2%2C2%2Cx%2C2%2C1C%2F2%2C22221S%2C2%2C1%2C2%2C1%2Fx%2C1%2C1%2C12%2C12C%2C12%2F1%2Cx%2C1%2C1%2Cx2%2Fx%2C1%2Cx4%202%2018%22%5D%0A&disableBoard=false&name=Puzzle+33", "players": "guest266 slatebot"}];
+ let humansOnly=false, catFilter=null, bandFilter=null;
+ const grid=document.getElementById('grid');
+ const esc=s=>(s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const cls=v=>v>0?'pos':(v<0?'neg':'');
+ const sgn=v=>(v>0?'+':'')+v;
+
+ function card(p){
+   const ag = p.cat==='agreed' ? ' agreed':'';
+   let evals = '';
+   if(p.cp_best!==null){
+     evals = `<div class="evals">
+       <div class="evrow"><span class="k">If you find it</span>
+         <span class="${cls(p.cp_best)}">${sgn(p.cp_best)} cp</span></div>
+       <div class="evrow"><span class="k">If you miss it</span>
+         <span class="${cls(p.cp_missed)}">${sgn(p.cp_missed)} cp</span></div>
+       <div class="evrow"><span class="k">Swing</span>
+         <span>${p.cp_gap!==null?`${p.cp_gap}u`:'–'}${p.tz_gap_pct!==null?` · TakZero ${p.tz_gap_pct}%`:''}</span></div>
+     </div>`;
+   }
+   return `<div class="card${ag}">
+     <div class="head">
+       <span class="pid">#${p.id}</span>
+       <span class="badge${ag}">${esc(p.cat_label)}</span>
+       ${p.band?`<span class="bandbadge">${esc(p.band_label)}</span>`:''}
+       <span class="side">${p.side} to move</span>
+     </div>
+     ${evals}
+     <div class="tps">${p.tps}</div>
+     <div class="meta"><a class="gamelink" href="https://playtak.com/games/${p.game_id}/ninjaviewer" target="_blank" rel="noopener">Game #${p.game_id}</a> · ${esc(p.pw)} vs ${esc(p.pb)} · ${p.result} · move ${p.move_number}</div>
+     ${p.played?`<div class="played">Played <b>${esc(p.played)}</b> instead</div>`:''}
+     <a class="btn" href="${p.link}" target="_blank" rel="noopener">Open in PTN&nbsp;Ninja ↗</a>
+     ${p.best?`<div class="sol"><button class="revealbtn" data-id="${p.id}">Show solution</button><span class="solv hidden" id="s-${p.id}">Best: <b>${esc(p.best)}</b></span></div>`:''}
+   </div>`;
+ }
+ function visible(){
+   const q=document.getElementById('search').value.trim().toLowerCase();
+   return DATA.filter(p=>{
+     if(humansOnly && p.bot===1) return false;
+     if(catFilter && p.cat!==catFilter) return false;
+     if(bandFilter && p.band!==bandFilter) return false;
+     if(q && !p.players.includes(q)) return false;
+     return true;
+   });
+ }
+ function render(){
+   const v=visible();
+   grid.innerHTML=v.map(card).join('');
+   document.getElementById('count').textContent=v.length+' shown';
+ }
+ function openRandom(pool){
+   if(!pool.length){alert('No puzzles match.');return;}
+   window.open(pool[Math.floor(Math.random()*pool.length)].link,'_blank','noopener');
+ }
+ document.getElementById('search').addEventListener('input',render);
+ document.getElementById('humansToggle').addEventListener('click',e=>{
+   humansOnly=!humansOnly;e.target.classList.toggle('on',humansOnly);
+   e.target.textContent='Humans only: '+(humansOnly?'on':'off');render();
+ });
+ document.getElementById('clearBtn').addEventListener('click',()=>{
+   humansOnly=false;catFilter=null;bandFilter=null;
+   document.getElementById('search').value='';
+   const h=document.getElementById('humansToggle');h.classList.remove('on');h.textContent='Humans only: off';
+   document.querySelectorAll('.filt.active').forEach(b=>b.classList.remove('active'));render();
+ });
+ document.getElementById('bigRandom').addEventListener('click',()=>openRandom(visible()));
+ document.querySelectorAll('#catFilters .filt').forEach(b=>{
+   b.addEventListener('click',()=>{
+     const c=b.dataset.cat;catFilter=(catFilter===c)?null:c;
+     document.querySelectorAll('#catFilters .filt.active').forEach(x=>x.classList.remove('active'));
+     if(catFilter)b.classList.add('active');render();
+   });
+ });
+ document.querySelectorAll('#bandFilters .filt').forEach(b=>{
+   b.addEventListener('click',()=>{
+     const v=b.dataset.band;bandFilter=(bandFilter===v)?null:v;
+     document.querySelectorAll('#bandFilters .filt.active').forEach(x=>x.classList.remove('active'));
+     if(bandFilter)b.classList.add('active');render();
+   });
+ });
+ document.querySelectorAll('#catFilters .dice').forEach(b=>{
+   b.addEventListener('click',()=>openRandom(
+     DATA.filter(p=>p.cat===b.dataset.rcat && (!humansOnly||p.bot===0))));
+ });
+ document.querySelectorAll('#bandFilters .dice').forEach(b=>{
+   b.addEventListener('click',()=>openRandom(
+     DATA.filter(p=>p.band===b.dataset.rband && (!humansOnly||p.bot===0))));
+ });
+ grid.addEventListener('click',e=>{
+   if(e.target.classList.contains('revealbtn')){
+     const s=document.getElementById('s-'+e.target.dataset.id);
+     if(s){s.classList.toggle('hidden');
+       e.target.textContent=s.classList.contains('hidden')?'Show solution':'Hide solution';}
+   }
+ });
+ render();
+</script></body></html>
