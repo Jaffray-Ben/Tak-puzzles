@@ -154,6 +154,20 @@ padding:8px;text-align:center;text-decoration:none;color:#cfe4ff;cursor:pointer;
 padding:8px;text-align:center}.sol.open{display:block}
 .sol b{font-size:16px;color:var(--teal)}
 .dupn{color:var(--mut2);font-size:11px}
+.card.played{opacity:.55}
+.tag.playedtag{background:#2a2d34;color:var(--mut)}
+.dslider{position:relative;width:200px;height:20px;display:inline-flex;align-items:center}
+.dslider .track{position:absolute;left:0;right:0;height:4px;border-radius:2px;background:var(--bd2)}
+.dslider .fill{position:absolute;height:4px;border-radius:2px;background:var(--teal)}
+.dslider input[type=range]{position:absolute;width:100%;margin:0;background:none;
+pointer-events:none;-webkit-appearance:none;appearance:none;height:20px}
+.dslider input[type=range]::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;
+appearance:none;width:15px;height:15px;border-radius:50%;background:var(--teal);
+border:2px solid var(--bg);cursor:pointer;box-shadow:0 0 0 1px var(--bd2)}
+.dslider input[type=range]::-moz-range-thumb{pointer-events:auto;width:13px;height:13px;
+border-radius:50%;background:var(--teal);border:2px solid var(--bg);cursor:pointer}
+.dslider input[type=range]::-webkit-slider-runnable-track{background:transparent}
+.dslider input[type=range]::-moz-range-track{background:transparent}
 """
 
 def build_html(rows, out_path, min_gap, stats, db):
@@ -182,22 +196,29 @@ def build_html(rows, out_path, min_gap, stats, db):
   <span class="btn" id="humans">Humans only: off</span>
   <span class="btn" id="road">Road defenses: shown</span>
   <span class="btn" id="found">Found in game: shown</span>
+  <span class="btn" id="playedToggle">Played: shown</span>
 </div>
 <div class="controls">
-  <span class="lbl">find &ge; <span class="val" id="fv"></span></span>
-  <input type="range" id="fmin" min="-100" max="100" step="5" value="-100">
-  <span class="lbl">&le; <span class="val" id="fxv"></span></span>
-  <input type="range" id="fmax" min="-100" max="100" step="5" value="100">
-  <span class="lbl">miss &ge; <span class="val" id="mv"></span></span>
-  <input type="range" id="mmin" min="-100" max="100" step="5" value="-100">
-  <span class="lbl">&le; <span class="val" id="mxv"></span></span>
-  <input type="range" id="mmax" min="-100" max="100" step="5" value="100">
+  <span class="lbl">find <span class="val" id="fv"></span></span>
+  <span class="dslider" id="fSlider">
+    <span class="track"></span><span class="fill" id="fFill"></span>
+    <input type="range" id="fmin" min="-100" max="100" step="5" value="-100">
+    <input type="range" id="fmax" min="-100" max="100" step="5" value="100">
+  </span>
+  <span class="lbl">miss <span class="val" id="mv"></span></span>
+  <span class="dslider" id="mSlider">
+    <span class="track"></span><span class="fill" id="mFill"></span>
+    <input type="range" id="mmin" min="-100" max="100" step="5" value="-100">
+    <input type="range" id="mmax" min="-100" max="100" step="5" value="100">
+  </span>
 </div>
 <div class="controls">
-  <span class="lbl">min gap <span class="val" id="gv"></span></span>
-  <input type="range" id="gap" min="{min_gap}" max="{slider_max}" step="5" value="{min_gap}">
-  <span class="lbl">max <span class="val" id="gx"></span></span>
-  <input type="range" id="gapx" min="{min_gap}" max="{slider_max}" step="5" value="{slider_max}">
+  <span class="lbl">gap <span class="val" id="gv"></span></span>
+  <span class="dslider" id="gSlider">
+    <span class="track"></span><span class="fill" id="gFill"></span>
+    <input type="range" id="gap" min="{min_gap}" max="{slider_max}" step="5" value="{min_gap}">
+    <input type="range" id="gapx" min="{min_gap}" max="{slider_max}" step="5" value="{slider_max}">
+  </span>
   <span class="btn" id="rand">&#127922; Random</span>
   <span class="count" id="count"></span>
 </div>
@@ -205,8 +226,39 @@ def build_html(rows, out_path, min_gap, stats, db):
 <script>
 const R={payload};
 const g=id=>document.getElementById(id);
-let pinned=null, humans=false, roadMode=0, foundMode=0;
+let pinned=null, humans=false, roadMode=0, foundMode=0, playedMode=0;
 const MODES=['shown','hidden','only'];
+
+// -- played tracking (localStorage, keyed by stable game.ply id) --
+let PLAYED;
+try {{ PLAYED = new Set(JSON.parse(localStorage.getItem('tak_puzzles_played')||'[]')); }}
+catch(e) {{ PLAYED = new Set(); }}
+function markPlayed(id){{
+  if(PLAYED.has(id)) return;
+  PLAYED.add(id);
+  try {{ localStorage.setItem('tak_puzzles_played', JSON.stringify([...PLAYED])); }}
+  catch(e) {{}}
+}}
+
+// -- dual-handle range slider: two overlapping <input type=range>, this keeps
+// the low handle from crossing the high one and paints the fill bar between them --
+function dualSlider(minId, maxId, fillId, onChange){{
+  const lo = g(minId), hi = g(maxId), fill = g(fillId);
+  function clamp(){{
+    if(+lo.value > +hi.value) lo.value = hi.value;
+    const range = +lo.max - +lo.min || 1;
+    const l = 100 * (+lo.value - lo.min) / range;
+    const r = 100 * (+hi.value - lo.min) / range;
+    fill.style.left = l + '%'; fill.style.width = Math.max(0, r - l) + '%';
+    onChange();
+  }}
+  lo.addEventListener('input', clamp);
+  hi.addEventListener('input', ()=>{{
+    if(+hi.value < +lo.value) hi.value = lo.value;
+    clamp();
+  }});
+  clamp();
+}}
 function q(s){{return encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());}}
 function ninja(tps,id){{
   const ptn='[Size "6"]\\n[Komi "2"]\\n[TPS "'+tps+'"]\\n';
@@ -225,6 +277,8 @@ function filtered(){{
     if(roadMode===2 && r[13]===0) return false;
     if(foundMode===1 && r[14]===1) return false;
     if(foundMode===2 && r[14]===0) return false;
+    if(playedMode===1 && PLAYED.has(r[0])) return false;
+    if(playedMode===2 && !PLAYED.has(r[0])) return false;
     return true;
   }});
 }}
@@ -233,10 +287,11 @@ function card(r,hl){{
   const cp=v=>v==null?'&ndash;':(v>0?'+':'')+v+' cp';
   const roadT=road>0?`<span class="tag road">road-defense(${{road}})</span>`:'';
   const foundT=found?`<span class="tag found">found in game</span>`:'';
+  const playedT=PLAYED.has(id)?`<span class="tag playedtag">played</span>`:'';
   const dupT=dupn>0?`<span class="dupn">+${{dupn}} similar</span>`:'';
-  return `<div class="card${{hl?' hl':''}}">
+  return `<div class="card${{hl?' hl':''}}${{PLAYED.has(id)?' played':''}}">
   <div class="chdr"><span class="idx">#${{id}}</span>
-    <span class="tag gapb">${{gap}}u</span>${{roadT}}${{foundT}}
+    <span class="tag gapb">${{gap}}u</span>${{roadT}}${{foundT}}${{playedT}}
     <span class="tag band">${{band}}</span>
     <span class="tomove">${{c==='W'?'White':'Black'}} to move</span></div>
   <div class="lines">
@@ -248,17 +303,16 @@ function card(r,hl){{
    &middot; ${{pw}} vs ${{pb}} &middot; ${{res}} &middot; move ${{mn}} ${{dupT}}</div>
   ${{found ? '' : (played ? `<div class="sol-played"><span class="act sol-btn" onclick="this.parentNode.classList.add('open')">Show played move</span><div class="sol-mv">Played <b>${{played}}</b> instead</div></div>` : '')}}
   <div class="acts">
-    <a class="act" href="${{ninja(tps,id)}}" target="_blank">Open in PTN Ninja &#8599;</a>
-    <span class="act" onclick="this.parentNode.nextElementSibling.classList.add('open')">Show solution</span>
+    <a class="act" href="${{ninja(tps,id)}}" target="_blank" onclick="markPlayed('${{id}}');this.closest('.card').classList.add('played')">Open in PTN Ninja &#8599;</a>
+    <span class="act" onclick="this.parentNode.nextElementSibling.classList.add('open');markPlayed('${{id}}');this.closest('.card').classList.add('played')">Show solution</span>
   </div>
   <div class="sol"><b>${{best}}</b></div>
 </div>`;
 }}
 function render(){{
-  g('gv').textContent='\\u2265 '+g('gap').value+'u';
-  g('gx').textContent='\\u2264 '+g('gapx').value+'u';
-  g('fv').textContent=g('fmin').value+'u'; g('fxv').textContent=g('fmax').value+'u';
-  g('mv').textContent=g('mmin').value+'u'; g('mxv').textContent=g('mmax').value+'u';
+  g('gv').textContent=g('gap').value+'u \\u2013 '+g('gapx').value+'u';
+  g('fv').textContent=g('fmin').value+'u \\u2013 '+g('fmax').value+'u';
+  g('mv').textContent=g('mmin').value+'u \\u2013 '+g('mmax').value+'u';
   const m=filtered();
   g('count').textContent=m.length+' puzzles';
   if(pinned&&!m.includes(pinned)) pinned=null;
@@ -269,14 +323,16 @@ function render(){{
 function cyc(btn,label,cur){{const v=(cur+1)%3;btn.textContent=label+': '+MODES[v];return v;}}
 g('road').onclick=()=>{{roadMode=cyc(g('road'),'Road defenses',roadMode);pinned=null;render();}};
 g('found').onclick=()=>{{foundMode=cyc(g('found'),'Found in game',foundMode);pinned=null;render();}};
+g('playedToggle').onclick=()=>{{playedMode=cyc(g('playedToggle'),'Played',playedMode);pinned=null;render();}};
 g('humans').onclick=()=>{{humans=!humans;g('humans').textContent='Humans only: '+(humans?'on':'off');pinned=null;render();}};
 g('player').oninput=()=>{{pinned=null;render();}};
-g('gap').oninput=()=>{{pinned=null;render();}};
-g('gapx').oninput=()=>{{pinned=null;render();}};
-for(const s of ['fmin','fmax','mmin','mmax']) g(s).oninput=()=>{{pinned=null;render();}};
+dualSlider('gap','gapx','gFill',()=>{{pinned=null;render();}});
+dualSlider('fmin','fmax','fFill',()=>{{pinned=null;render();}});
+dualSlider('mmin','mmax','mFill',()=>{{pinned=null;render();}});
 g('rand').onclick=()=>{{
   const m=filtered(); if(!m.length)return;
   pinned=m[Math.floor(Math.random()*m.length)];
+  markPlayed(pinned[0]);
   render(); window.open(ninja(pinned[16],pinned[0]),'_blank');
 }};
 render();
